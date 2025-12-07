@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Ventilador para Computadora</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+        
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2a5298;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #2a5298;
+            outline: none;
+        }
+        
+        .unit {
+            display: inline-block;
+            margin-left: 5px;
+            color: #666;
+        }
+        
+        .dimension-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #calculateBtn {
+            background-color: #2a5298;
+            color: white;
+        }
+        
+        #calculateBtn:hover {
+            background-color: #1e3c72;
+            transform: translateY(-2px);
+        }
+        
+        #resetBtn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        #resetBtn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .result-card {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #2a5298;
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            color: #1e3c72;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin: 10px 0;
+        }
+        
+        .result-unit {
+            font-size: 1.2rem;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .calculation-steps {
+            background-color: #f0f7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .calculation-steps h3 {
+            color: #1e3c72;
+            margin-top: 0;
+        }
+        
+        .step {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+        
+        .step:last-child {
+            border-bottom: none;
+        }
+        
+        .formula {
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+            border-left: 3px solid #2a5298;
+        }
+        
+        .note {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .assumptions {
+            background-color: #fff9e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #ffeaa7;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .dimension-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora de Ventilador para Computadora</h1>
+            <div class="subtitle">Determine la potencia del ventilador-motor y la diferencia de presión necesaria</div>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2>Parámetros del Sistema</h2>
+                
+                <div class="input-group">
+                    <label for="dimensions">Dimensiones de la Computadora</label>
+                    <div class="dimension-inputs">
+                        <div>
+                            <input type="number" id="length" min="0.01" step="0.01" value="0.12">
+                            <span class="unit">m (largo)</span>
+                        </div>
+                        <div>
+                            <input type="number" id="width" min="0.01" step="0.01" value="0.40">
+                            <span class="unit">m (ancho)</span>
+                        </div>
+                        <div>
+                            <input type="number" id="height" min="0.01" step="0.01" value="0.40">
+                            <span class="unit">m (alto)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="airFraction">Fracción de volumen ocupado por aire</label>
+                    <select id="airFraction">
+                        <option value="0.5">50% (mitad componentes, mitad aire)</option>
+                        <option value="0.4">40%</option>
+                        <option value="0.6">60%</option>
+                        <option value="0.7">70%</option>
+                        <option value="0.3">30%</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="fanDiameter">Diámetro del ventilador</label>
+                    <input type="number" id="fanDiameter" min="0.01" step="0.01" value="0.05">
+                    <span class="unit">m</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="airChangeTime">Tiempo para reemplazar el aire</label>
+                    <input type="number" id="airChangeTime" min="0.1" step="0.1" value="1.0">
+                    <span class="unit">segundos</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="efficiency">Eficiencia del ventilador-motor</label>
+                    <input type="number" id="efficiency" min="0.01" max="1.0" step="0.01" value="0.30">
+                    <span class="unit">(0 a 1)</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="airDensity">Densidad del aire</label>
+                    <input type="number" id="airDensity" min="0.1" step="0.01" value="1.20">
+                    <span class="unit">kg/m³</span>
+                </div>
+                
+                <div class="buttons">
+                    <button id="calculateBtn">Calcular</button>
+                    <button id="resetBtn">Restablecer Valores</button>
+                </div>
+                
+                <div class="assumptions">
+                    <h3>Suposiciones del modelo:</h3>
+                    <ul>
+                        <li>El ventilador solo necesita acelerar el aire hasta la velocidad calculada</li>
+                        <li>Pérdidas por fricción en la caja son despreciables</li>
+                        <li>La presión dinámica es la principal componente de ΔP</li>
+                        <li>El aire es incompresible a estas velocidades</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h2>Resultados</h2>
+                
+                <div class="result-card">
+                    <h3 class="result-title">Potencia del Ventilador-Motor</h3>
+                    <div class="result-value" id="motorPower">0.46 <span class="result-unit">W</span></div>
+                    <p>Potencia eléctrica que debe tener la unidad ventilador-motor.</p>
+                </div>
+                
+                <div class="result-card">
+                    <h3 class="result-title">Diferencia de Presión</h3>
+                    <div class="result-value" id="pressureDiff">14.34 <span class="result-unit">Pa</span></div>
+                    <p>Diferencia de presión a través del ventilador.</p>
+                </div>
+                
+                <div class="result-card">
+                    <h3 class="result-title">Otros Parámetros Calculados</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <div style="font-weight: 600; color: #2a5298;">Volumen de aire</div>
+                            <div id="airVolume">0.0096 m³</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: #2a5298;">Caudal de aire</div>
+                            <div id="flowRate">0.0096 m³/s</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: #2a5298;">Velocidad del aire</div>
+                            <div id="airVelocity">4.89 m/s</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: #2a5298;">Área del ventilador</div>
+                            <div id="fanArea">0.00196 m²</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="calculation-steps">
+                    <h3>Pasos del Cálculo</h3>
+                    <div class="step">
+                        <strong>1. Volumen total:</strong> L × W × H
+                        <div class="formula" id="step1">0.12 × 0.40 × 0.40 = 0.0192 m³</div>
+                    </div>
+                    <div class="step">
+                        <strong>2. Volumen de aire:</strong> Volumen total × Fracción de aire
+                        <div class="formula" id="step2">0.0192 × 0.5 = 0.0096 m³</div>
+                    </div>
+                    <div class="step">
+                        <strong>3. Caudal de aire (Q):</strong> Volumen de aire / Tiempo
+                        <div class="formula" id="step3">0.0096 / 1.0 = 0.0096 m³/s</div>
+                    </div>
+                    <div class="step">
+                        <strong>4. Área del ventilador (A):</strong> π × (diámetro/2)²
+                        <div class="formula" id="step4">π × (0.05/2)² = 0.00196 m²</div>
+                    </div>
+                    <div class="step">
+                        <strong>5. Velocidad del aire (v):</strong> Q / A
+                        <div class="formula" id="step5">0.0096 / 0.00196 = 4.89 m/s</div>
+                    </div>
+                    <div class="step">
+                        <strong>6. Diferencia de presión (ΔP):</strong> ½ × ρ × v²
+                        <div class="formula" id="step6">0.5 × 1.20 × (4.89)² = 14.34 Pa</div>
+                    </div>
+                    <div class="step">
+                        <strong>7. Potencia útil (P<sub>útil</sub>):</strong> Q × ΔP
+                        <div class="formula" id="step7">0.0096 × 14.34 = 0.1377 W</div>
+                    </div>
+                    <div class="step">
+                        <strong>8. Potencia del motor (P<sub>motor</sub>):</strong> P<sub>útil</sub> / Eficiencia
+                        <div class="formula" id="step8">0.1377 / 0.30 = 0.459 W</div>
+                    </div>
+                </div>
+                
+                <div class="note">
+                    <strong>Nota:</strong> Este cálculo asume que la diferencia de presión es principalmente para acelerar el aire (presión dinámica). En aplicaciones reales, la ΔP podría ser mayor debido a pérdidas por fricción y turbulencia dentro de la caja.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos de entrada
+            const lengthInput = document.getElementById('length');
+            const widthInput = document.getElementById('width');
+            const heightInput = document.getElementById('height');
+            const airFractionSelect = document.getElementById('airFraction');
+            const fanDiameterInput = document.getElementById('fanDiameter');
+            const airChangeTimeInput = document.getElementById('airChangeTime');
+            const efficiencyInput = document.getElementById('efficiency');
+            const airDensityInput = document.getElementById('airDensity');
+            
+            // Elementos de resultados
+            const motorPowerElement = document.getElementById('motorPower');
+            const pressureDiffElement = document.getElementById('pressureDiff');
+            const airVolumeElement = document.getElementById('airVolume');
+            const flowRateElement = document.getElementById('flowRate');
+            const airVelocityElement = document.getElementById('airVelocity');
+            const fanAreaElement = document.getElementById('fanArea');
+            
+            // Elementos de pasos de cálculo
+            const step1Element = document.getElementById('step1');
+            const step2Element = document.getElementById('step2');
+            const step3Element = document.getElementById('step3');
+            const step4Element = document.getElementById('step4');
+            const step5Element = document.getElementById('step5');
+            const step6Element = document.getElementById('step6');
+            const step7Element = document.getElementById('step7');
+            const step8Element = document.getElementById('step8');
+            
+            // Botones
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // Función para calcular todos los valores
+            function calculate() {
+                // Obtener valores de entrada
+                const L = parseFloat(lengthInput.value);
+                const W = parseFloat(widthInput.value);
+                const H = parseFloat(heightInput.value);
+                const airFraction = parseFloat(airFractionSelect.value);
+                const fanDiameter = parseFloat(fanDiameterInput.value);
+                const airChangeTime = parseFloat(airChangeTimeInput.value);
+                const efficiency = parseFloat(efficiencyInput.value);
+                const airDensity = parseFloat(airDensityInput.value);
+                
+                // Paso 1: Volumen total
+                const totalVolume = L * W * H;
+                step1Element.textContent = `${L} × ${W} × ${H} = ${totalVolume.toFixed(4)} m³`;
+                
+                // Paso 2: Volumen de aire
+                const airVolume = totalVolume * airFraction;
+                step2Element.textContent = `${totalVolume.toFixed(4)} × ${airFraction} = ${airVolume.toFixed(4)} m³`;
+                airVolumeElement.textContent = `${airVolume.toFixed(4)} m³`;
+                
+                // Paso 3: Caudal de aire
+                const flowRate = airVolume / airChangeTime;
+                step3Element.textContent = `${airVolume.toFixed(4)} / ${airChangeTime} = ${flowRate.toFixed(4)} m³/s`;
+                flowRateElement.textContent = `${flowRate.toFixed(4)} m³/s`;
+                
+                // Paso 4: Área del ventilador
+                const fanRadius = fanDiameter / 2;
+                const fanArea = Math.PI * fanRadius * fanRadius;
+                step4Element.textContent = `π × (${fanDiameter}/2)² = ${fanArea.toFixed(5)} m²`;
+                fanAreaElement.textContent = `${fanArea.toFixed(5)} m²`;
+                
+                // Paso 5: Velocidad del aire
+                const airVelocity = flowRate / fanArea;
+                step5Element.textContent = `${flowRate.toFixed(4)} / ${fanArea.toFixed(5)} = ${airVelocity.toFixed(2)} m/s`;
+                airVelocityElement.textContent = `${airVelocity.toFixed(2)} m/s`;
+                
+                // Paso 6: Diferencia de presión
+                const pressureDiff = 0.5 * airDensity * airVelocity * airVelocity;
+                step6Element.textContent = `0.5 × ${airDensity} × (${airVelocity.toFixed(2)})² = ${pressureDiff.toFixed(2)} Pa`;
+                pressureDiffElement.innerHTML = `${pressureDiff.toFixed(2)} <span class="result-unit">Pa</span>`;
+                
+                // Paso 7: Potencia útil
+                const usefulPower = flowRate * pressureDiff;
+                step7Element.textContent = `${flowRate.toFixed(4)} × ${pressureDiff.toFixed(2)} = ${usefulPower.toFixed(4)} W`;
+                
+                // Paso 8: Potencia del motor
+                const motorPower = usefulPower / efficiency;
+                step8Element.textContent = `${usefulPower.toFixed(4)} / ${efficiency} = ${motorPower.toFixed(3)} W`;
+                motorPowerElement.innerHTML = `${motorPower.toFixed(2)} <span class="result-unit">W</span>`;
+            }
+            
+            // Función para restablecer valores predeterminados
+            function resetToDefault() {
+                lengthInput.value = 0.12;
+                widthInput.value = 0.40;
+                heightInput.value = 0.40;
+                airFractionSelect.value = 0.5;
+                fanDiameterInput.value = 0.05;
+                airChangeTimeInput.value = 1.0;
+                efficiencyInput.value = 0.30;
+                airDensityInput.value = 1.20;
+                
+                calculate(); // Recalcular con valores predeterminados
+            }
+            
+            // Asignar eventos
+            calculateBtn.addEventListener('click', calculate);
+            resetBtn.addEventListener('click', resetToDefault);
+            
+            // Calcular automáticamente al cargar la página
+            calculate();
+            
+            // Recalcular cuando cambie cualquier entrada
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+        });
+    </script>
+</body>
+</html>
